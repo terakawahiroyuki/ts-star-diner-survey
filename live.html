@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T's Star Diner ライブダッシュボード</title>
+<style>
+:root{
+  --red:#c8102e;
+  --yellow:#f5a623;
+  --dark:#1a1a1a;
+  --bg:#f7f6f3;
+  --card:#ffffff;
+  --text:#1a1a1a;
+  --text2:#666;
+  --text3:#999;
+  --border:#e5e3de;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic',Meiryo,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.header{background:var(--dark);color:#fff;border-radius:16px;padding:24px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:64px;height:64px;background:var(--red);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;text-align:center;line-height:1.2;flex-shrink:0}
+.header h1{font-size:22px;font-weight:700}
+.header p{font-size:13px;color:#bbb;margin-top:4px}
+.badge{display:inline-block;background:#1baf7a;color:#fff;font-size:11px;font-weight:bold;padding:2px 10px;border-radius:10px;margin-left:8px;vertical-align:middle}
+.past-link{display:inline-block;background:rgba(255,255,255,0.12);color:#fff;font-size:12px;padding:6px 14px;border-radius:16px;text-decoration:none;border:1px solid rgba(255,255,255,0.25);margin-top:10px}
+.filter-bar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-row label{font-size:13px;color:var(--text2)}
+.filter-row input[type=date]{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit}
+.preset{padding:7px 14px;border:1px solid var(--border);border-radius:16px;background:#fff;font-size:12px;font-family:inherit;cursor:pointer;color:var(--text2)}
+.preset.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border)}
+.kpi-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.kpi-val{font-size:28px;font-weight:700}
+.kpi-val small{font-size:14px;color:var(--text3);font-weight:normal}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.section-title{font-size:16px;font-weight:700;margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:4px;height:18px;background:var(--red);border-radius:2px;display:inline-block}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.chart-card{background:var(--card);border-radius:12px;padding:18px;border:1px solid var(--border)}
+.chart-title{font-size:14px;font-weight:700;margin-bottom:12px}
+.past-note{font-size:11px;color:var(--text3);margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)}
+.msg{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:40px 20px;text-align:center;color:var(--text2);font-size:14px}
+.msg.error{border-color:var(--red);color:var(--red)}
+.v-item{border-bottom:1px solid var(--border);padding:10px 2px}
+.v-item:last-child{border-bottom:none}
+.v-date{font-size:11px;color:var(--text3);margin-bottom:2px}
+.v-text{font-size:13px;line-height:1.7;white-space:pre-wrap}
+.v-search{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;margin-bottom:10px}
+.footer{text-align:center;font-size:12px;color:var(--text3);margin-top:40px}
+.loading{text-align:center;padding:60px 20px;color:var(--text3)}
+.spinner{display:inline-block;width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.up{color:#1baf7a;font-weight:bold}
+.down{color:#c8102e;font-weight:bold}
+.flat{color:#999}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo">T's<br>Star<br>Diner</div>
+    <div>
+      <h1>ライブダッシュボード<span class="badge">自動更新</span></h1>
+      <p>Googleフォームの回答をリアルタイム集計 ｜ グレーのバーは過去実績（4,037件）との比較です</p>
+      <a class="past-link" href="dashboard.html">過去データ版（4,037件のAI分析）を見る →</a>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-row" style="margin-bottom:10px">
+      <button class="preset active" data-days="">全期間</button>
+      <button class="preset" data-days="7">過去7日</button>
+      <button class="preset" data-days="30">過去30日</button>
+      <button class="preset" data-days="90">過去3ヶ月</button>
+      <button class="preset" data-days="this-month">今月</button>
+      <button class="preset" data-days="last-month">先月</button>
+    </div>
+    <div class="filter-row">
+      <label>期間指定：</label>
+      <input type="date" id="date-from">
+      <label>〜</label>
+      <input type="date" id="date-to">
+    </div>
+  </div>
+
+  <div id="loading" class="loading"><div class="spinner"></div><br>データを読み込んでいます…</div>
+  <div id="error" class="msg error" style="display:none"></div>
+  <div id="empty" class="msg" style="display:none">この期間の回答はまだありません。<br>アンケートの回答が入ると、ここに自動で集計が表示されます。</div>
+
+  <div id="content" style="display:none">
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">回答数</div>
+        <div class="kpi-val" id="k-count">-</div>
+        <div class="kpi-sub" id="k-period">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">味の評価</div>
+        <div class="kpi-val" id="k-taste">-<small> /4点</small></div>
+        <div class="kpi-sub" id="k-taste-sub">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">接客の評価</div>
+        <div class="kpi-val" id="k-service">-<small> /4点</small></div>
+        <div class="kpi-sub" id="k-service-sub">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">提供時間の評価</div>
+        <div class="kpi-val" id="k-speed">-<small> /4点</small></div>
+        <div class="kpi-sub" id="k-speed-sub">-</div>
+      </div>
+    </div>
+
+    <div class="section-title">月別の推移</div>
+    <div class="chart-card">
+      <div class="chart-title">回答数と評価の推移</div>
+      <div style="position:relative;height:240px"><canvas id="c-trend"></canvas></div>
+      <p class="past-note">過去実績（2020〜2026年TPBI集計）：味 3.88点 ・ 接客 3.77点 ・ 提供時間 3.68点</p>
+    </div>
+
+    <div class="section-title">お客様プロフィール　<span style="font-size:11px;font-weight:normal;color:var(--text3)">グレー＝過去実績との比較</span></div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">性別</div>
+        <div style="position:relative;height:200px"><canvas id="c-gender"></canvas></div>
+        <p class="past-note">過去実績：男性 53.0% ・ 女性 46.3% ・ その他 0.7%</p>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">来店回数</div>
+        <div style="position:relative;height:200px"><canvas id="c-visit"></canvas></div>
+        <p class="past-note">過去実績：初めて 57.0% ・ 2回目 14.2% ・ 3回目 5.7% ・ それ以上 23.1%</p>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">年代（今回 vs 過去実績）</div>
+        <div style="position:relative;height:230px"><canvas id="c-age"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">お住まいの地域（今回 vs 過去実績）</div>
+        <div style="position:relative;height:300px"><canvas id="c-area"></canvas></div>
+      </div>
+    </div>
+
+    <div class="section-title">来店のきっかけ・ご注文　<span style="font-size:11px;font-weight:normal;color:var(--text3)">グレー＝過去実績との比較</span></div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">来店のきっかけ（今回 vs 過去実績）</div>
+        <div style="position:relative;height:320px"><canvas id="c-motive"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">ご注文内容（今回 vs 過去実績）</div>
+        <div style="position:relative;height:320px"><canvas id="c-menu"></canvas></div>
+      </div>
+    </div>
+
+    <div class="section-title">お客様の声</div>
+    <div class="chart-card">
+      <input type="text" class="v-search" id="v-search" placeholder="キーワードで検索">
+      <p id="v-count" style="font-size:12px;color:var(--text3);margin-bottom:10px"></p>
+      <div id="v-list"></div>
+      <div style="text-align:center;margin-top:14px">
+        <button id="v-more" class="preset" style="padding:10px 28px">もっと見る</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">T's Star Diner ライブダッシュボード ｜ Powered by Google Forms + Claude AI</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQtSwjdrrXR4CcrP15ip6fKcxI9QP2ByVhqrR3vNetR4Df4iGLS-C42GYQVeXQ9B632SJCJ-iHG2v7x/pub?output=csv";
+
+Chart.defaults.font.family = "'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic',Meiryo,sans-serif";
+const txt = '#666';
+const grid = 'rgba(0,0,0,0.06)';
+const PAST_COLOR = '#d9d7d0';
+
+const PAST = {
+  taste: 3.88, service: 3.77, speed: 3.68,
+  gender: {'男性':53.0,'女性':46.3,'その他':0.7},
+  visit: {'初めて':57.0,'2回目':14.2,'3回目':5.7,'それ以上':23.1},
+  age: {'10代':10.0,'20代':35.6,'30代':22.8,'40代':17.6,'50代':11.5,'60代以上':2.6},
+  area: {'高槻市':53.1,'大阪市':7.5,'茨木市':7.3,'京都市':4.7,'枚方市':3.6,'吹田市':2.8,'水無瀬':1.5,'寝屋川市':1.2,'千里丘':1.0,'大山崎':1.0},
+  motiveKw: [['友人',31.5],['通りがかり',19.3],['Google',11.1],['常連',9.9],['ホームページ',5.3],['食べログ',4.3],['野外',3.4],['イベント',3.4],['Instagram',3.0],['インスタ',3.0]],
+  menuKw: [['高槻バーガー',46.7],['ランチ',18.8],['マンスリー',6.2],['揚げ物',5.2],['テリヤキ',3.6],['チキンスティック',2.5],['チリチーズ',2.4],['フィッシュ',1.6],['キッズ',1.6],['ライス',1.5],['デザート',1.5],['サラダ',1.4]]
+};
+
+function normLabel(s) {
+  return s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+}
+function pastFor(label, dict) {
+  const k = normLabel(label.trim());
+  return dict[k] !== undefined ? dict[k] : null;
+}
+function pastKw(label, arr) {
+  for (const [kw, v] of arr) { if (label.includes(kw)) return v; }
+  return null;
+}
+function cmpPast(cur, past) {
+  if (cur === null) return '過去実績 ' + past.toFixed(2) + '点';
+  const diff = cur - past;
+  let arrow;
+  if (diff >= 0.01) arrow = '<span class="up">▲+' + diff.toFixed(2) + '</span>';
+  else if (diff <= -0.01) arrow = '<span class="down">▼' + diff.toFixed(2) + '</span>';
+  else arrow = '<span class="flat">±0.00</span>';
+  return '過去実績 ' + past.toFixed(2) + '点　' + arrow;
+}
+
+let ROWS = [];
+let COLS = {};
+let charts = {};
+let vShown = 20;
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (text[i+1] === '"') { cell += '"'; i++; }
+        else inQ = false;
+      } else cell += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else if (ch !== '\r') cell += ch;
+    }
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function findCol(headers, keywords) {
+  for (let i = 0; i < headers.length; i++) {
+    for (const kw of keywords) {
+      if (headers[i].includes(kw)) return i;
+    }
+  }
+  return -1;
+}
+
+function parseDate(s) {
+  const m = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3]);
+}
+
+async function loadData() {
+  try {
+    const res = await fetch(SHEET_CSV_URL);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const parsed = parseCSV(text);
+    if (parsed.length < 1) throw new Error('データが空です');
+
+    const headers = parsed[0];
+    COLS = {
+      time: findCol(headers, ['タイムスタンプ', 'Timestamp']),
+      visit: findCol(headers, ['来店', '何回']),
+      gender: findCol(headers, ['性別']),
+      age: findCol(headers, ['年齢', '年代']),
+      motive: findCol(headers, ['きっかけ', '動機']),
+      speed: findCol(headers, ['提供時間']),
+      service: findCol(headers, ['接客']),
+      taste: findCol(headers, ['味']),
+      area: findCol(headers, ['地域', 'お住まい']),
+      menu: findCol(headers, ['食べた', '注文', 'ご注文']),
+      comment: findCol(headers, ['意見', '要望', 'ご意見'])
+    };
+
+    ROWS = parsed.slice(1).filter(r => r.length > 1 && r[COLS.time]).map(r => ({
+      date: parseDate(r[COLS.time]),
+      visit: r[COLS.visit] || '',
+      gender: r[COLS.gender] || '',
+      age: r[COLS.age] || '',
+      motive: r[COLS.motive] || '',
+      speed: parseFloat(r[COLS.speed]) || null,
+      service: parseFloat(r[COLS.service]) || null,
+      taste: parseFloat(r[COLS.taste]) || null,
+      area: r[COLS.area] || '',
+      menu: r[COLS.menu] || '',
+      comment: (r[COLS.comment] || '').trim()
+    })).filter(r => r.date);
+
+    document.getElementById('loading').style.display = 'none';
+    render();
+  } catch (e) {
+    document.getElementById('loading').style.display = 'none';
+    const err = document.getElementById('error');
+    err.style.display = 'block';
+    err.innerHTML = 'データの読み込みに失敗しました。<br>スプレッドシートの公開設定を確認してください。<br><small>' + e.message + '</small>';
+  }
+}
+
+function getFiltered() {
+  const from = document.getElementById('date-from').value;
+  const to = document.getElementById('date-to').value;
+  return ROWS.filter(r => {
+    if (from && r.date < new Date(from)) return false;
+    if (to) {
+      const t = new Date(to);
+      t.setHours(23,59,59);
+      if (r.date > t) return false;
+    }
+    return true;
+  });
+}
+
+function countBy(rows, key) {
+  const map = {};
+  rows.forEach(r => {
+    const v = r[key];
+    if (!v) return;
+    map[v] = (map[v] || 0) + 1;
+  });
+  return map;
+}
+
+function countMulti(rows, key) {
+  const map = {};
+  rows.forEach(r => {
+    const v = r[key];
+    if (!v) return;
+    v.split(/[,、]\s*/).forEach(item => {
+      item = item.trim();
+      if (!item) return;
+      map[item] = (map[item] || 0) + 1;
+    });
+  });
+  return map;
+}
+
+function avg(rows, key) {
+  const vals = rows.map(r => r[key]).filter(v => v !== null && v >= 1 && v <= 4);
+  if (!vals.length) return null;
+  return vals.reduce((a,b) => a+b, 0) / vals.length;
+}
+
+function topN(map, n) {
+  return Object.entries(map).sort((a,b) => b[1]-a[1]).slice(0, n);
+}
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function makeDoughnut(id, map, colors) {
+  destroyChart(id);
+  const entries = topN(map, 6);
+  const total = entries.reduce((a,e) => a+e[1], 0) || 1;
+  charts[id] = new Chart(document.getElementById(id), {
+    type: 'doughnut',
+    data: {
+      labels: entries.map(e => e[0] + ' ' + Math.round(e[1]/total*100) + '%'),
+      datasets: [{data: entries.map(e => e[1]), backgroundColor: colors, borderWidth: 0}]
+    },
+    options: {responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom', labels:{boxWidth:10, font:{size:11}, color:txt}}}}
+  });
+}
+
+function makeBar(id, entries, color, horizontal, total, pastLookup) {
+  destroyChart(id);
+  const curData = entries.map(e => Math.round(e[1]/total*1000)/10);
+  const datasets = [{label:'今回', data: curData, backgroundColor: color, borderRadius: 4, borderSkipped: false}];
+  let hasPast = false;
+  if (pastLookup) {
+    const pastData = entries.map(e => pastLookup(e[0]));
+    if (pastData.some(v => v !== null)) {
+      hasPast = true;
+      datasets.push({label:'過去実績', data: pastData, backgroundColor: PAST_COLOR, borderRadius: 4, borderSkipped: false});
+    }
+  }
+  charts[id] = new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: {labels: entries.map(e => e[0]), datasets},
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:hasPast, position:'bottom', labels:{boxWidth:10, font:{size:11}, color:txt}}},
+      scales: horizontal
+        ? {x:{grid:{color:grid},ticks:{color:txt,callback:v=>v+'%'}},y:{grid:{display:false},ticks:{color:txt,font:{size:11}}}}
+        : {x:{grid:{display:false},ticks:{color:txt}},y:{grid:{color:grid},ticks:{color:txt,callback:v=>v+'%'}}}
+    }
+  });
+}
+
+function render() {
+  const rows = getFiltered();
+  const content = document.getElementById('content');
+  const empty = document.getElementById('empty');
+
+  if (!rows.length) {
+    content.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  content.style.display = 'block';
+
+  document.getElementById('k-count').textContent = rows.length.toLocaleString();
+  const dates = rows.map(r => r.date).sort((a,b) => a-b);
+  const fmt = d => (d.getMonth()+1) + '/' + d.getDate();
+  document.getElementById('k-period').textContent = fmt(dates[0]) + ' 〜 ' + fmt(dates[dates.length-1]);
+
+  const t = avg(rows, 'taste'), s = avg(rows, 'service'), sp = avg(rows, 'speed');
+  document.getElementById('k-taste').innerHTML = (t ? t.toFixed(2) : '-') + '<small> /4点</small>';
+  document.getElementById('k-service').innerHTML = (s ? s.toFixed(2) : '-') + '<small> /4点</small>';
+  document.getElementById('k-speed').innerHTML = (sp ? sp.toFixed(2) : '-') + '<small> /4点</small>';
+  document.getElementById('k-taste-sub').innerHTML = cmpPast(t, PAST.taste);
+  document.getElementById('k-service-sub').innerHTML = cmpPast(s, PAST.service);
+  document.getElementById('k-speed-sub').innerHTML = cmpPast(sp, PAST.speed);
+
+  const byMonth = {};
+  rows.forEach(r => {
+    const k = r.date.getFullYear() + '/' + String(r.date.getMonth()+1).padStart(2,'0');
+    if (!byMonth[k]) byMonth[k] = {count:0, taste:[], service:[], speed:[]};
+    byMonth[k].count++;
+    if (r.taste) byMonth[k].taste.push(r.taste);
+    if (r.service) byMonth[k].service.push(r.service);
+    if (r.speed) byMonth[k].speed.push(r.speed);
+  });
+  const months = Object.keys(byMonth).sort();
+  const mAvg = arr => arr.length ? Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*100)/100 : null;
+  destroyChart('c-trend');
+  charts['c-trend'] = new Chart(document.getElementById('c-trend'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        {type:'bar', label:'回答数', data: months.map(m => byMonth[m].count), backgroundColor:'#e5e3de', borderRadius:4, borderSkipped:false, yAxisID:'y', order:2},
+        {type:'line', label:'味', data: months.map(m => mAvg(byMonth[m].taste)), borderColor:'#c8102e', backgroundColor:'#c8102e', borderWidth:2, tension:0.3, yAxisID:'y1', order:1},
+        {type:'line', label:'接客', data: months.map(m => mAvg(byMonth[m].service)), borderColor:'#f5a623', backgroundColor:'#f5a623', borderWidth:2, tension:0.3, yAxisID:'y1', order:1, borderDash:[5,3]},
+        {type:'line', label:'提供時間', data: months.map(m => mAvg(byMonth[m].speed)), borderColor:'#2a78d6', backgroundColor:'#2a78d6', borderWidth:2, tension:0.3, yAxisID:'y1', order:1, borderDash:[2,2]}
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom', labels:{boxWidth:10, font:{size:11}, color:txt}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:txt,font:{size:11}}},
+        y:{position:'left',grid:{color:grid},ticks:{color:txt},title:{display:true,text:'回答数',color:txt,font:{size:11}}},
+        y1:{position:'right',min:1,max:4,grid:{display:false},ticks:{color:txt},title:{display:true,text:'評価(点)',color:txt,font:{size:11}}}
+      }
+    }
+  });
+
+  makeDoughnut('c-gender', countBy(rows,'gender'), ['#2a78d6','#e87ba4','#999','#1baf7a']);
+  makeDoughnut('c-visit', countBy(rows,'visit'), ['#c8102e','#f5a623','#2a78d6','#1baf7a']);
+
+  const ageOrder = ['10代','20代','30代','40代','50代','60代以上'];
+  const ageMap = countBy(rows,'age');
+  const ageEntries = ageOrder.filter(a => ageMap[a]).map(a => [a, ageMap[a]]);
+  Object.keys(ageMap).forEach(k => { if (!ageOrder.includes(k)) ageEntries.push([k, ageMap[k]]); });
+  makeBar('c-age', ageEntries, '#2a78d6', false, rows.length, l => pastFor(l, PAST.age));
+
+  makeBar('c-area', topN(countBy(rows,'area'), 10), '#1baf7a', true, rows.length, l => pastFor(l, PAST.area));
+  makeBar('c-motive', topN(countBy(rows,'motive'), 10), '#c8102e', true, rows.length, l => pastKw(l, PAST.motiveKw));
+  makeBar('c-menu', topN(countMulti(rows,'menu'), 10), '#f5a623', true, rows.length, l => pastKw(l, PAST.menuKw));
+
+  renderVoices();
+}
+
+function renderVoices() {
+  const rows = getFiltered().filter(r => r.comment);
+  const q = document.getElementById('v-search').value.trim();
+  const filtered = q ? rows.filter(r => r.comment.includes(q)) : rows;
+  document.getElementById('v-count').textContent = filtered.length + '件の声';
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fmtD = d => d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
+  document.getElementById('v-list').innerHTML = filtered.slice(0, vShown).map(r =>
+    '<div class="v-item"><div class="v-date">' + fmtD(r.date) + '</div><div class="v-text">' + esc(r.comment) + '</div></div>'
+  ).join('') || '<p style="font-size:13px;color:var(--text3)">この期間のコメントはありません</p>';
+  document.getElementById('v-more').style.display = filtered.length > vShown ? 'inline-block' : 'none';
+}
+
+document.getElementById('date-from').addEventListener('change', () => { clearPresets(); vShown = 20; render(); });
+document.getElementById('date-to').addEventListener('change', () => { clearPresets(); vShown = 20; render(); });
+document.getElementById('v-search').addEventListener('input', () => { vShown = 20; renderVoices(); });
+document.getElementById('v-more').addEventListener('click', () => { vShown += 30; renderVoices(); });
+
+function clearPresets() {
+  document.querySelectorAll('.preset[data-days]').forEach(b => b.classList.remove('active'));
+}
+
+document.querySelectorAll('.preset[data-days]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    clearPresets();
+    btn.classList.add('active');
+    const v = btn.dataset.days;
+    const from = document.getElementById('date-from');
+    const to = document.getElementById('date-to');
+    const today = new Date();
+    const iso = d => d.toISOString().slice(0,10);
+    if (v === '') { from.value = ''; to.value = ''; }
+    else if (v === 'this-month') {
+      from.value = iso(new Date(today.getFullYear(), today.getMonth(), 1));
+      to.value = iso(today);
+    } else if (v === 'last-month') {
+      from.value = iso(new Date(today.getFullYear(), today.getMonth()-1, 1));
+      to.value = iso(new Date(today.getFullYear(), today.getMonth(), 0));
+    } else {
+      const d = new Date(today);
+      d.setDate(d.getDate() - parseInt(v));
+      from.value = iso(d);
+      to.value = iso(today);
+    }
+    vShown = 20;
+    render();
+  });
+});
+
+loadData();
+</script>
+</body>
+</html>
