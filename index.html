@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T's Star Diner アンケート</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+  :root {
+    --red: #C8102E;
+    --yellow: #FFD700;
+    --black: #111111;
+    --white: #FFFFFF;
+    --gray: #F5F5F5;
+    --border: #DDDDDD;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--black);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  .hero {
+    background: var(--red);
+    padding: 32px 24px 28px;
+    text-align: center;
+    border-bottom: 6px solid var(--yellow);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--white);
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+
+  .hero-message {
+    margin-top: 14px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 4px;
+    padding: 14px 16px;
+    text-align: left;
+  }
+
+  .hero-message p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.8;
+  }
+
+  .coupon-badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--black);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 3px;
+    margin-top: 12px;
+    line-height: 1.7;
+  }
+
+  .hero-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    margin-top: 8px;
+    letter-spacing: 1px;
+  }
+
+  .card {
+    background: var(--white);
+    margin: 20px 16px 0;
+    border-radius: 4px;
+    padding: 24px 20px;
+    border-top: 4px solid var(--yellow);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .question {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .required {
+    color: var(--red);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  /* チェックボックス・ラジオ */
+  .option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .option-grid.single { grid-template-columns: 1fr; }
+  .option-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .option-label:hover { border-color: var(--red); }
+
+  input[type="radio"], input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--red);
+    flex-shrink: 0;
+  }
+
+  input[type="radio"]:checked + span,
+  input[type="checkbox"]:checked + span {
+    font-weight: 700;
+  }
+
+  /* 星評価（4段階） */
+  .star-group {
+    margin-top: 4px;
+  }
+
+  .star-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .star-row:last-child { border-bottom: none; }
+
+  .star-label-text {
+    font-size: 14px;
+    font-weight: 500;
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .star-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .star-btn {
+    width: 40px; height: 40px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    background: var(--white);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-weight: 700;
+    color: #ccc;
+    position: relative;
+  }
+
+  .star-btn:hover { border-color: var(--yellow); }
+  .star-btn.active { border-color: var(--yellow); background: var(--yellow); color: var(--black); }
+
+  .star-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #999;
+    padding: 0 2px;
+    margin-top: 4px;
+  }
+
+  /* テキストエリア */
+  textarea {
+    width: 100%;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 100px;
+    transition: border-color 0.15s;
+    color: var(--black);
+  }
+
+  textarea:focus { outline: none; border-color: var(--red); }
+
+  /* 送信ボタン */
+  .submit-wrap {
+    margin: 24px 16px 0;
+    text-align: center;
+  }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 18px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    border-radius: 4px;
+    cursor: pointer;
+    border-bottom: 4px solid #8B0000;
+    transition: all 0.15s;
+  }
+
+  .submit-btn:hover { background: #a50d25; }
+  .submit-btn:active { border-bottom-width: 1px; transform: translateY(3px); }
+
+  .footer-note {
+    text-align: center;
+    color: rgba(255,255,255,0.4);
+    font-size: 11px;
+    margin-top: 24px;
+    padding: 0 16px;
+  }
+
+  /* 感謝画面 */
+  .thankyou {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--white);
+  }
+
+  .thankyou-icon { font-size: 64px; margin-bottom: 16px; }
+  .thankyou-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    color: var(--yellow);
+    margin-bottom: 12px;
+  }
+  .thankyou-text { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.7; }
+
+
+  .other-input {
+    display: none;
+    margin-top: 8px;
+    width: 100%;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    color: var(--black);
+    transition: border-color 0.15s;
+  }
+  .other-input:focus { outline: none; border-color: var(--red); }
+  /* 必須マーク用 */
+  .badge {
+    display: inline-block;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div id="form-area">
+  <div class="hero">
+    <div class="hero-title">T's Star Diner</div>
+    <div class="hero-message">
+      <p>本日はご来店いただき、誠にありがとうございました。<br>
+      店舗改善のため、是非お客様の感じたことを教えてください。<br><br>
+      ティーズは地元食材を通してお客様のほんまもんの笑顔を増やし続けたい！と願ってやみません。恥ずかしながら、お店側から見えていないこともあるかもしれません。ぜひアンケートのご協力よろしくお願いします。<br><br>
+      ティーズでは今後も引き続き、より良くする為に本気の改善をしていきたいので遠慮なさらず率直に教えて頂けましたら幸いです ^_^</p>
+      <div class="coupon-badge">
+        🎟 本日ご回答いただいた方全員に<br>
+        次回使える『お得意様限定クーポン』をプレゼント！<br>
+        送信後の画面をスタッフにご提示ください
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Q1: 来店回数 -->
+  <div class="card">
+    <div class="section-label">Q1</div>
+    <div class="question">来店は何回目ですか？ <span class="badge">必須</span></div>
+    <div class="option-grid">
+      <label class="option-label"><input type="radio" name="visits" value="初めて" required><span>初めて</span></label>
+      <label class="option-label"><input type="radio" name="visits" value="2回目"><span>2回目</span></label>
+      <label class="option-label"><input type="radio" name="visits" value="3回目"><span>3回目</span></label>
+      <label class="option-label"><input type="radio" name="visits" value="それ以上"><span>それ以上</span></label>
+    </div>
+  </div>
+
+  <!-- Q2: 性別 -->
+  <div class="card">
+    <div class="section-label">Q2</div>
+    <div class="question">性別を教えてください <span class="badge">必須</span></div>
+    <div class="option-grid three">
+      <label class="option-label"><input type="radio" name="gender" value="男性" required><span>男性</span></label>
+      <label class="option-label"><input type="radio" name="gender" value="女性"><span>女性</span></label>
+      <label class="option-label"><input type="radio" name="gender" value="その他"><span>その他</span></label>
+    </div>
+  </div>
+
+  <!-- Q3: 年代 -->
+  <div class="card">
+    <div class="section-label">Q3</div>
+    <div class="question">年代を教えてください <span class="badge">必須</span></div>
+    <div class="option-grid">
+      <label class="option-label"><input type="radio" name="age" value="10代" required><span>10代</span></label>
+      <label class="option-label"><input type="radio" name="age" value="20代"><span>20代</span></label>
+      <label class="option-label"><input type="radio" name="age" value="30代"><span>30代</span></label>
+      <label class="option-label"><input type="radio" name="age" value="40代"><span>40代</span></label>
+      <label class="option-label"><input type="radio" name="age" value="50代"><span>50代</span></label>
+      <label class="option-label"><input type="radio" name="age" value="60代以上"><span>60代以上</span></label>
+    </div>
+  </div>
+
+  <!-- Q4: 来店動機 -->
+  <div class="card">
+    <div class="section-label">Q4</div>
+    <div class="question">どこでお知りになりましたか？ <span class="badge">必須</span></div>
+    <div class="option-grid single">
+      <label class="option-label"><input type="radio" name="source" value="友人・知人の紹介" required><span>友人・知人の紹介</span></label>
+      <label class="option-label"><input type="radio" name="source" value="通りがかり"><span>通りがかり</span></label>
+      <label class="option-label"><input type="radio" name="source" value="Google検索"><span>Google検索</span></label>
+      <label class="option-label"><input type="radio" name="source" value="常連（3回目以上）"><span>常連（3回目以上）</span></label>
+      <label class="option-label"><input type="radio" name="source" value="ホームページ"><span>ホームページ</span></label>
+      <label class="option-label"><input type="radio" name="source" value="食べログ"><span>食べログ</span></label>
+      <label class="option-label"><input type="radio" name="source" value="野外イベント"><span>野外イベント</span></label>
+      <label class="option-label"><input type="radio" name="source" value="Instagram"><span>Instagram</span></label>
+      <label class="option-label"><input type="radio" name="source" value="TikTok"><span>TikTok</span></label>
+      <label class="option-label" id="source-other-label">
+        <input type="radio" name="source" value="その他" onclick="toggleOther('source-other-input', true)">
+        <span>その他</span>
+      </label>
+      <input type="text" class="other-input" id="source-other-input" placeholder="具体的に教えてください">
+    </div>
+  </div>
+
+  <!-- Q5: 評価（4段階） -->
+  <div class="card">
+    <div class="section-label">Q5</div>
+    <div class="question">お食事はいかがでしたか？ <span class="badge">必須</span></div>
+    <div class="star-group">
+      <div class="star-row">
+        <div class="star-label-text">⏱ 提供時間</div>
+        <div class="star-buttons" id="stars-speed">
+          <button type="button" class="star-btn" data-group="speed" data-val="1" onclick="setStar('speed',1)">1</button>
+          <button type="button" class="star-btn" data-group="speed" data-val="2" onclick="setStar('speed',2)">2</button>
+          <button type="button" class="star-btn" data-group="speed" data-val="3" onclick="setStar('speed',3)">3</button>
+          <button type="button" class="star-btn" data-group="speed" data-val="4" onclick="setStar('speed',4)">4</button>
+        </div>
+      </div>
+      <div class="star-scale"><span>遅い</span><span>早い</span></div>
+      <div class="star-row">
+        <div class="star-label-text">😊 接客</div>
+        <div class="star-buttons" id="stars-service">
+          <button type="button" class="star-btn" data-group="service" data-val="1" onclick="setStar('service',1)">1</button>
+          <button type="button" class="star-btn" data-group="service" data-val="2" onclick="setStar('service',2)">2</button>
+          <button type="button" class="star-btn" data-group="service" data-val="3" onclick="setStar('service',3)">3</button>
+          <button type="button" class="star-btn" data-group="service" data-val="4" onclick="setStar('service',4)">4</button>
+        </div>
+      </div>
+      <div class="star-scale"><span>改善の余地あり</span><span>とても良い</span></div>
+      <div class="star-row">
+        <div class="star-label-text">🍔 味</div>
+        <div class="star-buttons" id="stars-taste">
+          <button type="button" class="star-btn" data-group="taste" data-val="1" onclick="setStar('taste',1)">1</button>
+          <button type="button" class="star-btn" data-group="taste" data-val="2" onclick="setStar('taste',2)">2</button>
+          <button type="button" class="star-btn" data-group="taste" data-val="3" onclick="setStar('taste',3)">3</button>
+          <button type="button" class="star-btn" data-group="taste" data-val="4" onclick="setStar('taste',4)">4</button>
+        </div>
+      </div>
+      <div class="star-scale"><span>イマイチ</span><span>最高！</span></div>
+    </div>
+    <input type="hidden" id="val-speed" name="speed" value="">
+    <input type="hidden" id="val-service" name="service" value="">
+    <input type="hidden" id="val-taste" name="taste" value="">
+  </div>
+
+  <!-- Q6: お住まいの地域 -->
+  <div class="card">
+    <div class="section-label">Q6</div>
+    <div class="question">お住まいの地域を教えてください <span class="badge">必須</span></div>
+    <div class="option-grid">
+      <label class="option-label"><input type="radio" name="area" value="高槻市" required><span>高槻市</span></label>
+      <label class="option-label"><input type="radio" name="area" value="大阪市"><span>大阪市</span></label>
+      <label class="option-label"><input type="radio" name="area" value="茨木市"><span>茨木市</span></label>
+      <label class="option-label"><input type="radio" name="area" value="京都市"><span>京都市</span></label>
+      <label class="option-label"><input type="radio" name="area" value="枚方市"><span>枚方市</span></label>
+      <label class="option-label"><input type="radio" name="area" value="吹田市"><span>吹田市</span></label>
+      <label class="option-label"><input type="radio" name="area" value="水無瀬"><span>水無瀬</span></label>
+      <label class="option-label" id="area-other-label">
+        <input type="radio" name="area" value="その他" onclick="toggleOther('area-other-input', true)">
+        <span>その他</span>
+      </label>
+    </div>
+    <input type="text" class="other-input" id="area-other-input" placeholder="市区町村を入力してください" style="margin-top:8px;">
+  </div>
+
+  <!-- Q7: 何を食べたか -->
+  <div class="card">
+    <div class="section-label">Q7</div>
+    <div class="question">何を食べましたか？（複数選択可） <span class="badge">必須</span></div>
+    <div class="option-grid single">
+      <label class="option-label"><input type="checkbox" name="menu" value="高槻バーガー各種"><span>🍔 高槻バーガー各種</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="マンスリーバーガー"><span>🍔 マンスリーバーガー</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="UFOバーガー"><span>🛸 UFOバーガー</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="テリヤキバーガー"><span>🍔 テリヤキバーガー</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="ビーフチリチーズバーガー"><span>🧀 ビーフチリチーズバーガー</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="ガッチューバーガー（トータス松本さんとのコラボバーガー）"><span>🎸 ガッチューバーガー（トータス松本さんコラボ）</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="ギャラクシーバーガー（ハンブレッダーズコラボ）"><span>🌌 ギャラクシーバーガー（ハンブレッダーズコラボ）</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="エンパイヤバーガー"><span>🍔 エンパイヤバーガー</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="チキンスティック"><span>🍗 チキンスティック</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="ビーフナチョス"><span>🌮 ビーフナチョス</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="サーロインステーキ"><span>🥩 サーロインステーキ</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="スペアリブBBQソース"><span>🍖 スペアリブBBQソース</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="揚げ物系"><span>🍟 揚げ物系</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="ライス系"><span>🍚 ライス系</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="サラダ系"><span>🥗 サラダ系</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="パスタ系"><span>🍝 パスタ系</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="デザート系"><span>🍨 デザート系</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="キッズプレート"><span>🧒 キッズプレート</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="テイクアウト"><span>🛍 テイクアウト</span></label>
+      <label class="option-label"><input type="checkbox" name="menu" value="デリバリー"><span>🛵 デリバリー</span></label>
+    </div>
+  </div>
+
+  <!-- Q8: ご意見・ご要望 -->
+  <div class="card">
+    <div class="section-label">Q8</div>
+    <div class="question">ご意見・ご要望をお聞かせください <span style="font-size:12px;color:#999;font-weight:400;">（任意）</span></div>
+    <textarea name="comment" placeholder="本日印象に残った場面、お気付きの点、良かった点、悪かった点、当店に期待すること、その他ご要望など、ご意見をお聞かせください。"></textarea>
+  </div>
+
+  <div class="submit-wrap">
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdgEBNlR4nIXtwrKWnbeE1W-7s8kptZGQIkLZHEJj0R6B7Tsw/viewform" class="submit-btn" style="display:block;text-decoration:none;text-align:center;padding:18px;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;">
+      アンケートに回答する →
+    </a>
+  </div>
+
+  <div class="footer-note">
+    T's Star Diner ✦ 高槻バーガー ✦ ご回答は経営改善のみに使用します
+  </div>
+</div>
+
+<!-- 送信完了画面 -->
+<div class="thankyou" id="thankyou">
+  <div class="thankyou-icon">🍔</div>
+  <div class="thankyou-title">THANK YOU!</div>
+  <div class="thankyou-text">
+    ご回答ありがとうございました！<br>
+    またのご来店をお待ちしております。<br><br>
+    <strong style="color:var(--yellow);">T's Star Diner</strong>
+  </div>
+</div>
+
+<script>
+  const scores = { speed: 0, service: 0, taste: 0 };
+
+  function setStar(group, val) {
+    scores[group] = val;
+    document.getElementById('val-' + group).value = val;
+    const btns = document.querySelectorAll('[data-group="' + group + '"]');
+    btns.forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.val) <= val);
+    });
+  }
+
+  function toggleOther(inputId, show) {
+    const el = document.getElementById(inputId);
+    if (el) el.style.display = show ? 'block' : 'none';
+  }
+
+  // その他ラジオが外れたら入力欄を隠す
+  document.addEventListener('change', function(e) {
+    if (e.target.name === 'source' && e.target.value !== 'その他') {
+      toggleOther('source-other-input', false);
+    }
+    if (e.target.name === 'area' && e.target.value !== 'その他') {
+      toggleOther('area-other-input', false);
+    }
+  });
+
+  function submitForm() {
+    const required = [
+      { name: 'visits', label: '来店回数' },
+      { name: 'gender', label: '性別' },
+      { name: 'age', label: '年代' },
+      { name: 'source', label: 'どこでお知りになったか' },
+      { name: 'area', label: 'お住まいの地域' },
+    ];
+
+    for (const r of required) {
+      const checked = document.querySelector('input[name="' + r.name + '"]:checked');
+      if (!checked) {
+        alert('「' + r.label + '」を選択してください');
+        return;
+      }
+    }
+
+    const menuChecked = document.querySelectorAll('input[name="menu"]:checked');
+    if (menuChecked.length === 0) {
+      alert('「何を食べたか」を選択してください');
+      return;
+    }
+
+    if (!scores.speed || !scores.service || !scores.taste) {
+      alert('提供時間・接客・味の評価を入力してください');
+      return;
+    }
+
+    document.getElementById('form-area').style.display = 'none';
+    document.getElementById('thankyou').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+</script>
+
+</body>
+</html>
