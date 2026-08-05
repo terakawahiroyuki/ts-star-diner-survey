@@ -64,6 +64,29 @@ body{font-family:'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic',Meiryo,
 </style>
 </head>
 <body>
+<style>
+body:not(.unlocked) .wrap{visibility:hidden}
+#lock{position:fixed;inset:0;background:#1a1a1a;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+body.unlocked #lock{display:none}
+.lock-box{background:#fff;border-radius:16px;padding:32px 28px;max-width:380px;width:100%;text-align:center}
+.lock-logo{width:64px;height:64px;background:#c8102e;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;color:#fff;line-height:1.2;margin:0 auto 16px}
+.lock-box h2{font-size:18px;margin-bottom:6px;color:#1a1a1a}
+.lock-box p{font-size:13px;color:#666;margin-bottom:20px}
+.lock-box input{width:100%;padding:12px 14px;border:1px solid #e5e3de;border-radius:8px;font-size:16px;font-family:inherit;margin-bottom:12px;text-align:center}
+.lock-box button{width:100%;padding:12px;border:none;border-radius:8px;background:#c8102e;color:#fff;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}
+.lock-err{color:#c8102e;font-size:12px;margin-top:10px;display:none}
+</style>
+<div id="lock">
+  <div class="lock-box">
+    <div class="lock-logo">T's<br>Star<br>Diner</div>
+    <h2>スタッフ専用ページ</h2>
+    <p>合言葉を入力してください</p>
+    <input type="password" id="lock-pw" placeholder="合言葉" autocomplete="off">
+    <button id="lock-btn">開く</button>
+    <p class="lock-err" id="lock-err">合言葉が違います</p>
+  </div>
+</div>
+
 <div class="wrap">
   <p class="updated">最終更新：2026年8月6日（データ期間：2020/01/01〜2026/08/06）</p>
 
@@ -376,6 +399,29 @@ vTags.forEach(t => t.addEventListener('click', () => {
 }));
 document.querySelector('.v-tag').classList.add('active');
 render();
+</script>
+<script>
+(function(){
+  var KEY = 'tsstar_auth';
+  var PASS = atob('dHNzdGFyMjAwNg==');
+  function unlock(){
+    document.body.classList.add('unlocked');
+    if (typeof render === 'function' && typeof ROWS !== 'undefined' && ROWS.length) { try { render(); } catch(e){} }
+  }
+  if (localStorage.getItem(KEY) === '1') { unlock(); }
+  function tryPass(){
+    var v = document.getElementById('lock-pw').value.trim();
+    if (v === PASS) {
+      localStorage.setItem(KEY, '1');
+      unlock();
+    } else {
+      document.getElementById('lock-err').style.display = 'block';
+      document.getElementById('lock-pw').value = '';
+    }
+  }
+  document.getElementById('lock-btn').addEventListener('click', tryPass);
+  document.getElementById('lock-pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') tryPass(); });
+})();
 </script>
 </body>
 </html>
