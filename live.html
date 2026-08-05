@@ -205,7 +205,7 @@ const PAST_COLOR = '#d9d7d0';
 const PAST = {
   taste: 3.88, service: 3.77, speed: 3.68,
   gender: {'男性':53.0,'女性':46.3,'その他':0.7},
-  visit: {'初めて':57.0,'2回目':14.2,'3回目':5.7,'それ以上':23.1},
+  visit: {'初めて':57.0,'2回目':14.2,'3回目':5.7,'それ以上':23.1,'4回目以上':23.1},
   age: {'10代':10.0,'20代':35.6,'30代':22.8,'40代':17.6,'50代':11.5,'60代以上':2.6},
   area: {'高槻市':53.1,'大阪市':7.5,'茨木市':7.3,'京都市':4.7,'枚方市':3.6,'吹田市':2.8,'水無瀬':1.5,'寝屋川市':1.2,'千里丘':1.0,'大山崎':1.0},
   motiveKw: [['友人',31.5],['通りがかり',19.3],['Google',11.1],['常連',9.9],['ホームページ',5.3],['食べログ',4.3],['野外',3.4],['イベント',3.4],['Instagram',3.0],['インスタ',3.0]],
@@ -288,12 +288,12 @@ async function loadData() {
       visit: findCol(headers, ['来店', '何回']),
       gender: findCol(headers, ['性別']),
       age: findCol(headers, ['年齢', '年代']),
-      motive: findCol(headers, ['きっかけ', '動機']),
+      motive: findCol(headers, ['きっかけ', '動機', '知りました', '知った', 'どこで', '何で知']),
       speed: findCol(headers, ['提供時間']),
       service: findCol(headers, ['接客']),
       taste: findCol(headers, ['味']),
       area: findCol(headers, ['地域', 'お住まい']),
-      menu: findCol(headers, ['食べた', '注文', 'ご注文']),
+      menu: findCol(headers, ['食べ', '注文', 'ご注文', 'メニュー', 'オーダー', '召し上が']),
       comment: findCol(headers, ['意見', '要望', 'ご意見'])
     };
 
