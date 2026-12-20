@@ -491,7 +491,8 @@ function render() {
 }
 
 function renderVoices() {
-  const rows = getFiltered().filter(r => r.comment);
+  // 新しい順（同じ日付は後から届いた回答を上に）
+  const rows = getFiltered().filter(r => r.comment).reverse().sort((a, b) => b.date - a.date);
   const q = document.getElementById('v-search').value.trim();
   const filtered = q ? rows.filter(r => r.comment.includes(q)) : rows;
   document.getElementById('v-count').textContent = filtered.length + '件の声';
